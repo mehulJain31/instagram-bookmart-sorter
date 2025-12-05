@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Bookmark Sorter</title>
+    <style>
+        body {
+            width: 380px;
+            min-height: 500px;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            color: #6b7280;
+            transition: all 0.2s ease;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .tab:hover {
+            background: #f9fafb;
+        }
+        
+        .content {
+            padding: 20px;
+            background: white;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+        
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .category-card {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .category-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .category-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #262626;
+        }
+        
+        .category-count {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+        
+        .post-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .post-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f3f4f6;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .post-item:hover {
+            background: #f9fafb;
+        }
+        
+        .post-image {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+        
+        .post-info {
+            flex: 1;
+        }
+        
+        .post-caption {
+            font-size: 13px;
+            color: #262626;
+            margin-bottom: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .post-date {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        
+        .post-categories {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .post-category-tag {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        
+        .add-category-btn {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: background 0.2s ease;
+        }
+        
+        .add-category-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6b7280;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state-text {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .action-btn {
+            padding: 8px 16px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .action-btn:hover {
+            background: #059669;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📁 Instagram Bookmark Sorter</h1>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab active" data-tab="search">Search</button>
+        <button class="tab" data-tab="categories">Categories</button>
+        <button class="tab" data-tab="settings">Settings</button>
+    </div>
+    
+    <div class="content">
+        <div id="searchTab" class="tab-content">
+            <input type="text" class="search-box" placeholder="Search saved posts..." id="searchInput">
+
+            <div class="category-grid" id="categoryGrid">
+                <!-- Categories will be populated here -->
+            </div>
+
+            <div id="searchResults">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <div class="empty-state-text">Select a category or search to find your saved posts</div>
+                    <a href="https://www.instagram.com/saved/" target="_blank" class="action-btn">Go to Instagram Saved</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="categoriesTab" class="tab-content">
+            <button class="add-category-btn" id="addCategoryBtn">+ Add New Category</button>
+            <div id="categoriesList">
+                <!-- Categories list will be populated here -->
+            </div>
+        </div>
+
+        <div id="settingsTab" class="tab-content">
+            <div id="settingsContent">
+                <!-- Settings will be populated here -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>
